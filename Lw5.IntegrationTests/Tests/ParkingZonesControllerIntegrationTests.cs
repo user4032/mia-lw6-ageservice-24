@@ -8,7 +8,8 @@ using Xunit;
 
 namespace Lw5.IntegrationTests.Tests;
 
-public class ParkingZonesControllerIntegrationTests : IClassFixture<CustomMongoWebApplicationFactory>, IAsyncLifetime
+[Collection("MongoDB integration")]
+public class ParkingZonesControllerIntegrationTests : IAsyncLifetime
 {
     private readonly CustomMongoWebApplicationFactory _factory;
     private readonly HttpClient _client;
@@ -45,6 +46,21 @@ public class ParkingZonesControllerIntegrationTests : IClassFixture<CustomMongoW
         var countInDb = await _factory.TestDatabase.GetCollection<BsonDocument>("parking_zones")
             .CountDocumentsAsync(FilterDefinition<BsonDocument>.Empty);
         Assert.Equal(1, countInDb);
+    }
+
+    [Fact]
+    public async Task Create_BehindHttpsProxy_LocationDoesNotDowngradeToHttp()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/parking-zones");
+        request.Headers.Add("X-Forwarded-Proto", "https");
+        request.Content = JsonContent.Create(new { Name = "HTTPS proxy", Capacity = 24,
+            HourlyRate = 30m, DailyRate = 200m, IsGreenZone = false });
+        var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var location = response.Headers.Location;
+        Assert.NotNull(location);
+        Assert.True(!location.IsAbsoluteUri || location.Scheme == Uri.UriSchemeHttps);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(location)).StatusCode);
     }
 
     [Fact]

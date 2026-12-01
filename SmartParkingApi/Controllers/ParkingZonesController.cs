@@ -22,7 +22,8 @@ public class ParkingZonesController(IParkingZoneService service) : ControllerBas
         try
         {
             var zone = await service.CreateAsync(request, ct);
-            return CreatedAtAction(nameof(GetById), new { id = zone.Id }, zone);
+            // A relative Location keeps the public HTTPS origin behind a reverse proxy.
+            return Created($"/api/parking-zones/{zone.Id}", zone);
         }
         catch (ArgumentException ex) { return BadRequest(ex.Message); }
     }

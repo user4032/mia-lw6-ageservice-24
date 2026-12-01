@@ -8,8 +8,8 @@ using Xunit;
 
 namespace Lw5.IntegrationTests.Tests;
 
+[Collection("MongoDB integration")]
 public class DeploymentEndpointsTests(CustomMongoWebApplicationFactory factory)
-    : IClassFixture<CustomMongoWebApplicationFactory>
 {
     [Fact]
     public async Task Root_RedirectsToSwagger()

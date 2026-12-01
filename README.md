@@ -2,6 +2,14 @@
 
 Ожиховський Денис, номер у списку **24**. У методичці ЛР6 окремі варіанти за номером не задані. Використано SmartParking із ЛР5; AgeService для варіанта 24 + 5 = 29 збережений разом із тестами.
 
+## Розгорнутий навчальний API
+
+- Swagger: https://mia-lw6-smartparking-24-production.up.railway.app/swagger
+- Готовність API та MongoDB: https://mia-lw6-smartparking-24-production.up.railway.app/health/ready
+- Railway project: https://railway.com/project/e7453ef3-7fcd-4a54-bf1e-aad2193ba7a6
+
+API та MongoDB розгорнуті в Railway production на пробному кредиті. GitHub autodeploy вимкнений. Повний CD зараз не активований: GitHub не запускає Actions через billing-блокування акаунта, а Railway не дозволяє створити project token до верифікації акаунта. Workflow підготовлений; успішний серверний запуск CI/CD ще потрібно продемонструвати після усунення цих обмежень.
+
 ## Локальний запуск
 
 Потрібні .NET 8 SDK та MongoDB. MongoDB за замовчуванням: `mongodb://localhost:27017`.
@@ -19,7 +27,7 @@ dotnet run --project SmartParkingApi --no-launch-profile -- --urls http://localh
 
 ## Що автоматизовано
 
-`.github/workflows/deploy.yml` запускається при push у main, pull request до main і вручну. Job `verify` виконує restore → build → 63 unit-тести → 17 інтеграційних тестів → publish. Файли TRX зберігаються як артефакт навіть після падіння тестів.
+`.github/workflows/deploy.yml` запускається при push у main, pull request до main і вручну. Job `verify` виконує restore → build → 63 unit-тести → 18 інтеграційних тестів → publish. Файли TRX зберігаються як артефакт навіть після падіння тестів.
 
 Job `deploy` має `needs: verify`: помилка збірки чи будь-якого тесту блокує його. Деплой дозволено тільки для main, поза pull request, і після встановлення repository variable `DEPLOY_ENABLED=true`. До підключення реального сервісу цей job пропускається; це ще не свідчить про виконаний CD.
 
@@ -62,4 +70,4 @@ Dockerfile використовує офіційні .NET 8 образи, окр
 - Railway CLI для CD: https://docs.railway.com/cli/deploying
 - Railway Wait for CI: https://docs.railway.com/deployments/github-autodeploys
 
-Фактичні запуски CI, URL сервісу й скріншоти деплою додаються після підключення облікового запису Railway.
+Під час перевірки за HTTPS виправлено Location у відповіді POST: API повертає відносне посилання на створену зону, тому проксі не переводить клієнта на HTTP. Окремий інтеграційний тест перевіряє цю поведінку. Інтеграційні класи використовують спільну fixture в одній xUnit collection, щоб одночасний запуск Mongo2Go не створював конфліктів.

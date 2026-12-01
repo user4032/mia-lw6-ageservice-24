@@ -55,4 +55,4 @@
 <text x="1085" y="366" font-size="16">HTTPS / JSON</text>
 <polyline points="810,710 920,710" fill="none" stroke="#3b4e63" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="820" y="693" font-size="16">MongoDB</text>
-<text x="40" y="863" font-size="16">Цільова архітектура ЛР6 · 63 unit + 17 інтеграційних тестів · деплой після успішної перевірки</text></svg>
+<text x="40" y="863" font-size="16">Цільова архітектура ЛР6 · 63 unit + 18 інтеграційних тестів · деплой після успішної перевірки</text></svg>

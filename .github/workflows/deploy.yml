@@ -1,0 +1,81 @@
+name: SmartParking CI CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smartparking-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports: [27017:27017]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MONGODB_TEST_CONNECTION_STRING: mongodb://localhost:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore Lw6Solution.sln
+      - name: Build
+        run: dotnet build Lw6Solution.sln -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test Lw5.UnitTests/Lw5.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory TestResults
+      - name: Integration tests with real MongoDB
+        run: dotnet test Lw5.IntegrationTests/Lw5.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory TestResults
+      - name: Publish API
+        run: dotnet publish SmartParkingApi/SmartParkingApi.csproj -c Release --no-build -o publish
+      - name: Save test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: warn
+
+  deploy:
+    name: Deploy to Railway
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI
+        run: npm install --global @railway/cli@4.30.3
+      - name: Deploy verified revision
+        run: railway up --service "$RAILWAY_SERVICE_ID" --ci
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+      - name: Check public API and MongoDB
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          test -n "$API_URL" || { echo "Set repository variable API_URL"; exit 1; }
+          curl --fail --retry 12 --retry-all-errors --retry-delay 10 --max-time 20 "${API_URL%/}/health/ready"
+          curl --fail --max-time 20 "${API_URL%/}/api/parking-zones"

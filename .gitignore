@@ -1,12 +1,8 @@
 **/bin/
 **/obj/
 .vs/
-.idea/
 TestResults/
 publish/
 .env
-.env.*
-!.env.example
-.railway/
 *.user
-*.suo
+Evidence/railway-credit*.json

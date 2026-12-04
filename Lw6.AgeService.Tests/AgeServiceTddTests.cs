@@ -1,4 +1,4 @@
-using Lw6.ConsoleApp.Services;
+using Lw6.Services;
 using Xunit;
 namespace Lw6.UnitTests;
 public class AgeServiceTddTests

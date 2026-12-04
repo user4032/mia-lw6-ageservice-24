@@ -1,4 +1,4 @@
-namespace Lw6.ConsoleApp.Services;
+namespace Lw6.Services;
 
 public class AgeService
 {

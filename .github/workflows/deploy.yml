@@ -1,4 +1,4 @@
-name: SmartParking CI CD
+name: AgeService CI CD
 
 on:
   push:
@@ -11,25 +11,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: smartparking-${{ github.ref }}
+  group: ageservice-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
-    name: Build and test
+    name: Build and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    services:
-      mongodb:
-        image: mongo:7.0
-        ports: [27017:27017]
-        options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
-          --health-interval 10s --health-timeout 5s --health-retries 10
-    env:
-      DOTNET_NOLOGO: true
-      DOTNET_CLI_TELEMETRY_OPTOUT: true
-      MONGODB_TEST_CONNECTION_STRING: mongodb://localhost:27017
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -39,27 +28,24 @@ jobs:
         run: dotnet restore Lw6Solution.sln
       - name: Build
         run: dotnet build Lw6Solution.sln -c Release --no-restore
-      - name: Unit tests
-        run: dotnet test Lw6.UnitTests/Lw6.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory TestResults
-      - name: Integration tests with real MongoDB
-        run: dotnet test Lw6.IntegrationTests/Lw6.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory TestResults
-      - name: Publish API
-        run: dotnet publish SmartParkingApi/SmartParkingApi.csproj -c Release --no-build -o publish
+      - name: AgeService unit tests
+        run: dotnet test Lw6.AgeService.Tests/Lw6.AgeService.Tests.csproj -c Release --no-build --logger "trx;LogFileName=age-unit.trx" --results-directory TestResults
+      - name: Publish AgeService API
+        run: dotnet publish Lw6.AgeServiceApi/Lw6.AgeServiceApi.csproj -c Release --no-build -o publish
       - name: Save test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: ageservice-test-results
           path: TestResults/*.trx
           if-no-files-found: warn
 
   deploy:
-    name: Deploy to Railway
+    name: Deploy AgeService to Railway
     needs: verify
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,15 +53,15 @@ jobs:
           node-version: '22'
       - name: Install Railway CLI
         run: npm install --global @railway/cli@4.30.3
-      - name: Deploy verified revision
+      - name: Deploy verified AgeService
         run: railway up --service "$RAILWAY_SERVICE_ID" --ci
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
-      - name: Check public API and MongoDB
+      - name: Check deployed AgeService
         env:
           API_URL: ${{ vars.API_URL }}
         run: |
-          test -n "$API_URL" || { echo "Set repository variable API_URL"; exit 1; }
-          curl --fail --retry 12 --retry-all-errors --retry-delay 10 --max-time 20 "${API_URL%/}/health/ready"
-          curl --fail --max-time 20 "${API_URL%/}/api/parking-zones"
+          test -n "$API_URL"
+          curl --fail --retry 12 --retry-all-errors --retry-delay 10 "${API_URL%/}/health/ready"
+          curl --fail "${API_URL%/}/api/age/is-adult?age=17"

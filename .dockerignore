@@ -2,9 +2,9 @@
 **/obj
 .git
 .vs
-TestResults
 Evidence
 Docs
-*.zip
+TestResults
 *.docx
+*.zip
 .env*

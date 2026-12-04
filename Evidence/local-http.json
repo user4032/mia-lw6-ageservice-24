@@ -1,0 +1,47 @@
+[
+  {
+    "path": "/health/ready",
+    "status": 200,
+    "response": "{\"status\":\"Healthy\",\"service\":\"AgeService\"}"
+  },
+  {
+    "path": "/api/age/is-adult?age=17",
+    "status": 200,
+    "response": "{\"age\":17,\"isAdult\":false}"
+  },
+  {
+    "path": "/api/age/is-adult?age=18",
+    "status": 200,
+    "response": "{\"age\":18,\"isAdult\":true}"
+  },
+  {
+    "path": "/api/age/years-to-retirement?age=20",
+    "status": 200,
+    "response": "{\"age\":20,\"retirementAge\":60,\"yearsToRetirement\":40}"
+  },
+  {
+    "path": "/api/age/years-to-retirement?age=80",
+    "status": 200,
+    "response": "{\"age\":80,\"retirementAge\":60,\"yearsToRetirement\":0}"
+  },
+  {
+    "path": "/api/age/years-to-retirement?age=60&retirementAge=65",
+    "status": 200,
+    "response": "{\"age\":60,\"retirementAge\":65,\"yearsToRetirement\":5}"
+  },
+  {
+    "path": "/api/age/is-adult?age=-1",
+    "status": 400,
+    "response": "{\"error\":\"Вік має бути в межах 0–120.\"}"
+  },
+  {
+    "path": "/api/age/years-to-retirement?age=20&retirementAge=17",
+    "status": 400,
+    "response": "{\"error\":\"Вік має бути 0–120, навчальний поріг — 18–120.\"}"
+  },
+  {
+    "path": "/swagger/v1/swagger.json",
+    "status": 200,
+    "response": "{\n  \"openapi\": \"3.0.1\",\n  \"info\": {\n    \"title\": \"AgeService — ЛР6, варіант 24\",\n    \"description\": \"Перевірка повноліття та кількості років до навчального порога. Поріг 60 — параметр прикладу, а не юридична консультація.\",\n    \"version\": \"v1\"\n  },\n  \"paths\": {\n    \"/api/age/is-adult\": {\n      \"get\": {\n        \"tags\": [\n          \"AgeService\"\n        ],\n        \"summary\": \"Визначити, чи виповнилося 18 років\",\n        \"parameters\": [\n          {\n            \"name\": \"age\",\n            \"in\": \"query\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"integer\",\n              \"format\": \"int32\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"OK\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/AdultResponse\"\n                }\n              }\n            }\n          },\n          \"400\": {\n            \"description\": \"Bad Request\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ErrorResponse\"\n                }\n              }\n            }\n          }\n        }\n      }\n    },\n    \"/api/age/years-to-retirement\": {\n      \"get\": {\n        \"tags\": [\n          \"AgeService\"\n        ],\n        \"summary\": \"Роки до навчального вікового порога\",\n        \"parameters\": [\n          {\n            \"name\": \"age\",\n            \"in\": \"query\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"integer\",\n              \"format\": \"int32\"\n            }\n          },\n          {\n            \"name\": \"retirementAge\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\",\n              \"format\": \"int32\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"OK\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/RetirementResponse\"\n                }\n              }\n            }\n          },\n          \"400\": {\n            \"description\": \"Bad Request\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"$ref\": \"#/components/schemas/ErrorResponse\"\n                }\n              }\n            }\n          }\n        }\n      }\n    },\n    \"/health/ready\": {\n      \"get\": {\n        \"tags\": [\n          \"Health\"\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"OK\"\n          }\n        }\n      }\n    }\n  },\n  \"components\": {\n    \"schemas\": {\n      \"AdultResponse\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"age\": {\n            \"type\": \"integer\",\n            \"format\": \"int32\"\n          },\n          \"isAdult\": {\n            \"type\": \"boolean\"\n          }\n        },\n        \"additionalProperties\": false\n      },\n      \"ErrorResponse\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"error\": {\n            \"type\": \"string\",\n            \"nullable\": true\n          }\n        },\n        \"additionalProperties\": false\n      },\n      \"RetirementResponse\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"age\": {\n            \"type\": \"integer\",\n            \"format\": \"int32\"\n          },\n          \"retirementAge\": {\n            \"type\": \"integer\",\n            \"format\": \"int32\"\n          },\n          \"yearsToRetirement\": {\n            \"type\": \"integer\",\n            \"format\": \"int32\"\n          }\n        },\n        \"additionalProperties\": false\n      }\n    }\n  }\n}"
+  }
+]

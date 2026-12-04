@@ -1,10 +1,10 @@
-﻿using Moq;
+using Moq;
 using SmartParkingApi.Models;
 using SmartParkingApi.Repositories;
 using SmartParkingApi.Services;
 using Xunit;
 
-namespace Lw5.UnitTests;
+namespace Lw6.UnitTests;
 
 public class ParkingTicketServiceTests
 {

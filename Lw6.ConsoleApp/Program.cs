@@ -1,4 +1,4 @@
-﻿using Lw5.ConsoleApp.Services;
+using Lw6.ConsoleApp.Services;
 
 var analyzer = new ScoreAnalyzer();
 Console.WriteLine(analyzer.FormatReport("Ожиховський Денис", [85.0, 92.0, 88.0]));

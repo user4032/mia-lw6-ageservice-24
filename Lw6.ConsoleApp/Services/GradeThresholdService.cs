@@ -1,4 +1,4 @@
-﻿namespace Lw5.ConsoleApp.Services;
+namespace Lw6.ConsoleApp.Services;
 
 public class GradeThresholdService
 {

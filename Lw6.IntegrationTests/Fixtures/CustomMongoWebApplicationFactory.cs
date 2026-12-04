@@ -5,7 +5,7 @@ using Mongo2Go;
 using MongoDB.Driver;
 using Xunit;
 
-namespace Lw5.IntegrationTests.Fixtures;
+namespace Lw6.IntegrationTests.Fixtures;
 
 public class CustomMongoWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {

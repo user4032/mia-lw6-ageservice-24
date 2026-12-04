@@ -40,9 +40,9 @@ jobs:
       - name: Build
         run: dotnet build Lw6Solution.sln -c Release --no-restore
       - name: Unit tests
-        run: dotnet test Lw5.UnitTests/Lw5.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory TestResults
+        run: dotnet test Lw6.UnitTests/Lw6.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit.trx" --results-directory TestResults
       - name: Integration tests with real MongoDB
-        run: dotnet test Lw5.IntegrationTests/Lw5.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory TestResults
+        run: dotnet test Lw6.IntegrationTests/Lw6.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration.trx" --results-directory TestResults
       - name: Publish API
         run: dotnet publish SmartParkingApi/SmartParkingApi.csproj -c Release --no-build -o publish
       - name: Save test results

@@ -1,12 +1,12 @@
 using System.Net;
-using Lw5.IntegrationTests.Fixtures;
+using Lw6.IntegrationTests.Fixtures;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Driver;
 using Xunit;
 
-namespace Lw5.IntegrationTests.Tests;
+namespace Lw6.IntegrationTests.Tests;
 
 [Collection("MongoDB integration")]
 public class DeploymentEndpointsTests(CustomMongoWebApplicationFactory factory)

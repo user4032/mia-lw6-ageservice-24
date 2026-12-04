@@ -1,12 +1,12 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
-using Lw5.IntegrationTests.Fixtures;
+using Lw6.IntegrationTests.Fixtures;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using SmartParkingApi.Models;
 using Xunit;
 
-namespace Lw5.IntegrationTests.Tests;
+namespace Lw6.IntegrationTests.Tests;
 
 [Collection("MongoDB integration")]
 public class ParkingZonesControllerIntegrationTests : IAsyncLifetime

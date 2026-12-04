@@ -1,6 +1,6 @@
-using Lw5.ConsoleApp.Services;
+using Lw6.ConsoleApp.Services;
 using Xunit;
-namespace Lw5.UnitTests;
+namespace Lw6.UnitTests;
 public class ScoreAnalyzerEdgeTests
 {
     [Theory]

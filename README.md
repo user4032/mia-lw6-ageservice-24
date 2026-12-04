@@ -53,7 +53,7 @@ Dockerfile використовує офіційні .NET 8 образи, окр
 
 Після першого успішного CD:
 
-1. У `Lw5.UnitTests/AgeServiceTddTests.cs` тимчасово змініть `[InlineData(17, false)]` на `[InlineData(17, true)]`, зробіть commit і push у main.
+1. У `Lw6.UnitTests/AgeServiceTddTests.cs` тимчасово змініть `[InlineData(17, false)]` на `[InlineData(17, true)]`, зробіть commit і push у main.
 2. Дочекайтеся завершення GitHub Actions: один unit-тест має впасти; `Deploy to Railway` має бути **skipped** через невдалий `verify`.
 3. Збережіть скрін помилки та job, що пропущений. На Railway перевірте, що новий деплой цього коміту не з'явився.
 4. Поверніть `false`, зробіть commit/push; дочекайтеся зелених тестів, CD і `/health/ready` = 200.
